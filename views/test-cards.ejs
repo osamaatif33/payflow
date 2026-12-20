@@ -1,0 +1,57 @@
+<%- include('partials/head') %>
+
+<section class="hero" style="padding-bottom:1rem">
+  <div class="eyebrow">Testing</div>
+  <h1>Test the checkout</h1>
+  <p class="lead">
+    Every payment in this demo runs in test mode. No card is charged and no real money moves,
+    whichever card you type. These are the same test numbers Stripe publishes, so the flow you
+    try here is the flow a real integration runs.
+  </p>
+</section>
+
+<div class="checkout-shell">
+  <section class="panel">
+    <h2>How to try it</h2>
+    <ol class="notice-list">
+      <li>Add anything from the <a href="/">shop</a> to the cart and press <b>Checkout</b>.</li>
+      <li>Enter any name and any email you can read - the receipt is shown on the success page.</li>
+      <li>On the payment page type one of the card numbers below with any future expiry date and any 3-digit CVC.</li>
+      <li>You land on the order page: status, event timeline and the webhook delivery with its verified signature.</li>
+      <li>Open the <a href="/admin">admin dashboard</a> to refund the order and watch the refund event arrive the same way.</li>
+    </ol>
+
+    <div class="alert info" style="margin-top:1rem">
+      <% if (provider === 'stripe') { %>
+        This deployment talks to Stripe in test mode: the payment page you see is Stripe's own hosted checkout.
+      <% } else { %>
+        This deployment uses PayFlow's built-in sandbox gateway. It creates a session, sends you to a hosted payment page and posts a signed webhook, exactly like the Stripe code path in the same repository. Switching to real Stripe is one environment variable: <code>STRIPE_SECRET_KEY</code>.
+      <% } %>
+    </div>
+  </section>
+
+  <aside class="panel">
+    <h2>Test cards</h2>
+    <% if (cards) { %>
+      <div class="test-card-list">
+        <% Object.keys(cards).forEach(function (number) { var card = cards[number]; %>
+          <button type="button" class="test-card" data-copy="<%= number %>">
+            <span><%= number.replace(/(\d{4})(?=\d)/g, '$1 ') %></span>
+            <em><%= card.outcome === 'success' ? 'approves' : (card.message || card.code) %></em>
+          </button>
+        <% }); %>
+      </div>
+      <p style="font-size:.8rem;margin-top:.8rem">Click a number to copy it. Any future expiry (for example 12/34) and any CVC (for example 123) works.</p>
+    <% } else { %>
+      <p>Stripe test mode is active on this deployment. Use Stripe's standard test cards:</p>
+      <div class="test-card-list">
+        <div class="test-card"><span>4242 4242 4242 4242</span><em>approves</em></div>
+        <div class="test-card"><span>4000 0000 0000 0002</span><em>declined</em></div>
+        <div class="test-card"><span>4000 0000 0000 9995</span><em>insufficient funds</em></div>
+      </div>
+      <p style="font-size:.8rem;margin-top:.8rem">Any future expiry and any CVC works. Full list in the Stripe docs.</p>
+    <% } %>
+  </aside>
+</div>
+
+<%- include('partials/foot') %>

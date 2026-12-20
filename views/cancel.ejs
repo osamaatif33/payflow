@@ -1,0 +1,26 @@
+<%- include('partials/head') %>
+
+<section class="panel" style="text-align:center;padding:2rem 1.25rem">
+  <div style="line-height:0;margin-bottom:.5rem"><%- include('partials/icon', { name: 'back', iconSize: 50 }) %></div>
+  <h1 style="margin-top:.5rem">Checkout cancelled</h1>
+  <p>Order <b class="mono"><%= order.orderNumber %></b> was not paid. The order stays on record as <span class="status canceled">canceled</span>, so it never looks like a lost payment.</p>
+  <div class="hero-actions" style="justify-content:center">
+    <a class="btn primary" href="/">Back to the shop</a>
+    <a class="btn ghost" href="/orders">See all orders</a>
+  </div>
+</section>
+
+<section class="panel">
+  <h2>What the server did</h2>
+  <ul class="timeline">
+    <% order.timeline.slice().reverse().forEach(function (entry) { %>
+      <li>
+        <div class="t-type"><%= entry.type %></div>
+        <% if (entry.message) { %><div class="t-msg"><%= entry.message %></div><% } %>
+        <div class="t-meta"><%= fmtDate(entry.at) %> · source: <%= entry.source %></div>
+      </li>
+    <% }); %>
+  </ul>
+</section>
+
+<%- include('partials/foot') %>

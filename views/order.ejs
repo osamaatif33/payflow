@@ -1,0 +1,79 @@
+<%- include('partials/head') %>
+
+<p style="margin-bottom:1rem"><a href="/orders" style="color:var(--muted)">← All orders</a></p>
+
+<div class="checkout-shell">
+  <section class="panel">
+    <div class="panel-head">
+      <h1 style="font-size:1.6rem;margin:0" class="mono"><%= order.orderNumber %></h1>
+      <span class="status <%= order.status %>"><%= order.status %></span>
+    </div>
+    <p><%= order.customer.name %> · <%= order.customer.email %> · created <%= fmtDate(order.createdAt) %></p>
+
+    <table>
+      <thead><tr><th>Item</th><th>Qty</th><th style="text-align:right">Amount</th></tr></thead>
+      <tbody>
+        <% order.items.forEach(function (item) { %>
+          <tr>
+            <td><%= item.name %></td>
+            <td><%= item.quantity %></td>
+            <td style="text-align:right"><%= money(item.priceCents * item.quantity, order.currency) %></td>
+          </tr>
+        <% }); %>
+      </tbody>
+    </table>
+    <div class="summary-line total"><span>Total</span><span><%= money(order.amountCents, order.currency) %></span></div>
+
+    <% if (order.refunds && order.refunds.length) { %>
+      <h3 style="margin-top:1.4rem">Refunds</h3>
+      <table>
+        <thead><tr><th>Refund</th><th>Amount</th><th>When</th></tr></thead>
+        <tbody>
+          <% order.refunds.forEach(function (refund) { %>
+            <tr>
+              <td class="mono"><%= refund.providerRefundId || '—' %></td>
+              <td><%= money(refund.amountCents, order.currency) %></td>
+              <td><small><%= fmtDate(refund.at) %></small></td>
+            </tr>
+          <% }); %>
+        </tbody>
+      </table>
+    <% } %>
+
+    <h3 style="margin-top:1.4rem">Timeline</h3>
+    <ul class="timeline">
+      <% order.timeline.slice().reverse().forEach(function (entry) { %>
+        <li>
+          <div class="t-type"><%= entry.type %></div>
+          <% if (entry.message) { %><div class="t-msg"><%= entry.message %></div><% } %>
+          <div class="t-meta"><%= fmtDate(entry.at) %> · source: <%= entry.source %></div>
+        </li>
+      <% }); %>
+    </ul>
+  </section>
+
+  <aside class="panel">
+    <h2>Gateway events</h2>
+    <% if (!events.length) { %>
+      <p>No webhook deliveries recorded for this order yet.</p>
+    <% } else { %>
+      <% events.forEach(function (ev) { %>
+        <div style="border-bottom:1px solid var(--line-soft);padding:.55rem 0">
+          <div class="mono" style="font-size:.82rem"><%= ev.type %></div>
+          <div style="font-size:.8rem;color:var(--muted)">
+            <span class="chip <%= ev.signatureValid ? 'good' : 'bad' %>"><%= ev.signatureValid ? 'signature verified' : 'bad signature' %></span>
+            <%= ev.status %><%= ev.detail ? ' · ' + ev.detail : '' %>
+          </div>
+          <div class="t-meta"><%= fmtDate(ev.receivedAt) %> · deliveries: <%= ev.deliveries %></div>
+        </div>
+      <% }); %>
+    <% } %>
+    <dl class="kv" style="margin-top:1rem">
+      <dt>Session</dt><dd class="mono" style="word-break:break-all"><%= order.providerSessionId || '—' %></dd>
+      <dt>Payment intent</dt><dd class="mono" style="word-break:break-all"><%= order.providerPaymentIntentId || '—' %></dd>
+      <dt>Provider</dt><dd><%= order.provider %></dd>
+    </dl>
+  </aside>
+</div>
+
+<%- include('partials/foot') %>

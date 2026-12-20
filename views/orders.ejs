@@ -1,0 +1,37 @@
+<%- include('partials/head') %>
+
+<div class="panel-head">
+  <div>
+    <h1 style="font-size:1.7rem">Orders</h1>
+    <p style="margin:0">Every order this deployment has seen, newest first. This page exists so a visitor can watch the webhook land.</p>
+  </div>
+  <a class="btn ghost" href="/test-cards">Test cards</a>
+</div>
+
+<section class="panel">
+  <% if (!orders.length) { %>
+    <p>No orders yet. <a href="/">Start one from the shop →</a></p>
+  <% } else { %>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>Order</th><th>Customer</th><th>Items</th><th>Amount</th><th>Status</th><th>Created</th></tr>
+        </thead>
+        <tbody>
+          <% orders.forEach(function (order) { %>
+            <tr>
+              <td><a class="mono" href="/orders/<%= order.orderNumber %>"><%= order.orderNumber %></a></td>
+              <td><%= order.customer.email %></td>
+              <td><%= order.items.reduce(function (n, i) { return n + i.quantity; }, 0) %></td>
+              <td><%= money(order.amountCents, order.currency) %></td>
+              <td><span class="status <%= order.status %>"><%= order.status %></span></td>
+              <td><small><%= fmtDate(order.createdAt) %></small></td>
+            </tr>
+          <% }); %>
+        </tbody>
+      </table>
+    </div>
+  <% } %>
+</section>
+
+<%- include('partials/foot') %>

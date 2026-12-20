@@ -1,0 +1,42 @@
+    </div>
+  </main>
+
+  <div class="cart-bar" id="cart-bar">
+    <div class="cart-info"><b id="cart-count">0</b> item(s) · <b id="cart-total">$0.00</b></div>
+    <div class="spacer"></div>
+    <button class="btn small ghost" id="cart-clear" onclick="PayFlowCart.clear()">Clear</button>
+    <button class="btn small primary" id="cart-checkout">Checkout</button>
+  </div>
+
+  <div class="modal-backdrop" id="checkout-modal">
+    <div class="modal">
+      <h3>Checkout</h3>
+      <p class="hint">No real money moves in this demo. You will land on a hosted payment page next.</p>
+      <div class="alert error" id="checkout-error" style="display:none"></div>
+      <form id="checkout-form">
+        <div class="field">
+          <label for="customer_name">Name</label>
+          <input type="text" id="customer_name" name="customer_name" placeholder="Your name" autocomplete="name" />
+        </div>
+        <div class="field">
+          <label for="customer_email">Email (for the receipt)</label>
+          <input type="email" id="customer_email" name="customer_email" placeholder="you@example.com" autocomplete="email" required />
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn ghost" id="checkout-cancel">Cancel</button>
+          <button type="submit" class="btn primary">Continue to payment</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <div>PayFlow · payment integration demo · built by <a href="https://github.com/osamaatif33" target="_blank" rel="noopener">Osama Atif</a></div>
+      <div><a href="/test-cards">Test cards</a> · <a href="https://github.com/osamaatif33/payflow" target="_blank" rel="noopener">Source</a></div>
+    </div>
+  </footer>
+
+  <script src="/js/app.js"></script>
+</body>
+</html>

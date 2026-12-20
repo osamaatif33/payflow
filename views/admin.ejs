@@ -1,0 +1,87 @@
+<%- include('partials/head') %>
+
+<div class="panel-head">
+  <div>
+    <h1 style="font-size:1.6rem;margin:0">Admin dashboard</h1>
+    <p style="margin:0">Orders, webhook deliveries and refunds for this deployment.</p>
+  </div>
+  <span class="pill <%= provider === 'stripe' ? 'stripe' : '' %>"><span class="dot"></span> <%= provider === 'stripe' ? 'Stripe test mode' : 'Sandbox gateway' %></span>
+</div>
+
+<div class="stats" style="margin-bottom:1.25rem">
+  <% counts.forEach(function (row) { %>
+    <div class="stat"><b><%= row.count %></b><span><%= row._id %></span></div>
+  <% }); %>
+  <div class="stat"><b><%= events.length %></b><span>webhook events (latest 40)</span></div>
+</div>
+
+<section class="panel">
+  <h2>Orders</h2>
+  <% if (!orders.length) { %>
+    <p>No orders yet.</p>
+  <% } else { %>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Order</th><th>Customer</th><th>Amount</th><th>Status</th><th>Created</th><th></th></tr></thead>
+        <tbody>
+          <% orders.forEach(function (order) { %>
+            <tr>
+              <td><a class="mono" href="/orders/<%= order.orderNumber %>"><%= order.orderNumber %></a></td>
+              <td><%= order.customer.email %></td>
+              <td><%= money(order.amountCents, order.currency) %></td>
+              <td><span class="status <%= order.status %>"><%= order.status %></span></td>
+              <td><small><%= fmtDate(order.createdAt) %></small></td>
+              <td style="text-align:right">
+                <% if (order.status === 'paid') { %>
+                  <form method="post" action="/admin/orders/<%= order.orderNumber %>/refund" style="display:inline">
+                    <input type="hidden" name="key" value="<%= adminKey %>" />
+                    <button class="btn small" type="submit">Refund</button>
+                  </form>
+                <% } %>
+              </td>
+            </tr>
+          <% }); %>
+        </tbody>
+      </table>
+    </div>
+  <% } %>
+</section>
+
+<section class="panel">
+  <h2>Webhook log</h2>
+  <p style="font-size:.86rem">Every accepted delivery. A repeated event id is answered with 200 and recorded once, so the order never moves twice.</p>
+  <% if (!events.length) { %>
+    <p>No webhook deliveries yet.</p>
+  <% } else { %>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Event id</th><th>Type</th><th>Order</th><th>Signature</th><th>Result</th><th>Deliveries</th><th>Received</th></tr></thead>
+        <tbody>
+          <% events.forEach(function (ev) { %>
+            <tr>
+              <td class="mono" style="font-size:.78rem"><%= ev.eventId %></td>
+              <td><code><%= ev.type %></code></td>
+              <td class="mono"><%= ev.orderNumber || '—' %></td>
+              <td><span class="chip <%= ev.signatureValid ? 'good' : 'bad' %>"><%= ev.signatureValid ? 'verified' : 'invalid' %></span></td>
+              <td><small><%= ev.status %><%= ev.detail ? ' · ' + ev.detail : '' %></small></td>
+              <td><%= ev.deliveries %></td>
+              <td><small><%= fmtDate(ev.receivedAt) %></small></td>
+            </tr>
+          <% }); %>
+        </tbody>
+      </table>
+    </div>
+  <% } %>
+</section>
+
+<section class="panel">
+  <h2>Configuration</h2>
+  <dl class="kv">
+    <dt>Provider</dt><dd><%= provider %></dd>
+    <dt>Webhook endpoints</dt><dd class="mono">/api/webhooks/<%= provider %></dd>
+    <dt>Admin key</dt><dd class="mono"><%= adminKey %></dd>
+  </dl>
+  <p style="font-size:.82rem;margin-top:.8rem">The admin key protects the refund action only. In a real deployment it belongs in an environment variable and behind a proper login.</p>
+</section>
+
+<%- include('partials/foot') %>

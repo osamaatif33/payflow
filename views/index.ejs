@@ -1,0 +1,70 @@
+<%- include('partials/head') %>
+
+<section class="hero">
+  <div class="eyebrow">Payment integration · working demo</div>
+  <h1>A checkout that survives the real world.</h1>
+  <p class="lead">
+    PayFlow is a small store wired to a payment gateway end to end: a hosted checkout session,
+    webhooks verified by signature, an order state machine that tolerates duplicate and
+    out-of-order events, refunds, and a reconciliation path when the browser comes back before
+    the webhook does. Try it with a Stripe test card. No account, no real money.
+  </p>
+  <div class="hero-actions">
+    <a class="btn primary" href="#products">Browse the demo shop</a>
+    <a class="btn ghost" href="/test-cards">Test cards</a>
+    <a class="btn ghost" href="/orders">Recent orders</a>
+  </div>
+  <div class="stats">
+    <div class="stat"><b><%= stats.orderCount %></b><span>Orders created</span></div>
+    <div class="stat"><b><%= stats.paidCount %></b><span>Paid</span></div>
+    <div class="stat"><b><%= stats.webhookCount %></b><span>Webhooks processed</span></div>
+  </div>
+</section>
+
+<section id="products">
+  <div class="panel-head">
+    <h2>Demo shop</h2>
+    <span class="pill">Prices in <%= currency.toUpperCase() %> · charges are simulated</span>
+  </div>
+  <div class="grid">
+    <% products.forEach(function (product) { %>
+      <article class="card">
+        <div class="thumb"><%- product.icon || "" %></div>
+        <div class="panel-head" style="margin:0">
+          <h3><%= product.name %></h3>
+          <% if (product.badge) { %><span class="badge"><%= product.badge %></span><% } %>
+        </div>
+        <p class="tagline"><%= product.tagline %></p>
+        <div class="price-row">
+          <span class="price"><%= money(product.priceCents, product.currency) %></span>
+          <span style="display:flex;gap:.4rem">
+            <a class="btn small ghost" href="/product/<%= product.sku %>">Details</a>
+            <button class="btn small primary" data-add-to-cart
+              data-sku="<%= product.sku %>" data-name="<%= product.name %>" data-price="<%= product.priceCents %>">Add to cart</button>
+          </span>
+        </div>
+      </article>
+    <% }); %>
+  </div>
+</section>
+
+<section class="panel" style="margin-top:1.5rem">
+  <h2>What happens when you press pay</h2>
+  <ol class="notice-list">
+    <li>The server rebuilds the cart from the database, so the amount charged cannot be edited in the browser.</li>
+    <li>It writes the order first (status <code>pending</code>), then creates the gateway session and redirects you to the hosted payment page.</li>
+    <li>The gateway posts a signed webhook back. The signature is checked against the raw body, the event is stored once by id, and only then does the order move to <code>paid</code>.</li>
+    <li>The success page re-checks the session, so a customer who arrives before the webhook still sees the right status. A second "paid" move is ignored, never applied twice.</li>
+    <li>Refunds run through the same pipeline: gateway call, then a signed <code>charge.refunded</code> event, then the order becomes <code>refunded</code>.</li>
+  </ol>
+  <p style="margin:1rem 0 0">
+    <% if (stripeConfigured) { %>
+      This deployment is talking to Stripe in <b>test mode</b>.
+    <% } else { %>
+      This deployment runs on PayFlow's built-in <b>sandbox gateway</b>, which mirrors the Stripe Checkout API and accepts the Stripe test card numbers. The Stripe code path is in the same repository and switches on with one environment variable.
+    <% } %>
+    <a href="/test-cards">See the test cards →</a>
+  </p>
+</section>
+
+<%- include('partials/foot') %>

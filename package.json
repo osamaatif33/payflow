@@ -1,0 +1,26 @@
+{
+  "name": "payflow",
+  "version": "1.0.0",
+  "private": true,
+  "description": "PayFlow - a working payment integration demo: Stripe Checkout API, verified webhooks, an order state machine, refunds, and a built-in sandbox gateway so the demo runs without any account.",
+  "main": "src/index.js",
+  "scripts": {
+    "start": "node src/index.js",
+    "dev": "node --watch src/index.js",
+    "verify": "node tests/verify-flow.js"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "dotenv": "^16.4.5",
+    "ejs": "^3.1.10",
+    "express": "^4.19.2",
+    "mongoose": "^8.6.1",
+    "stripe": "^16.9.0"
+  },
+  "optionalDependencies": {
+    "mongodb-memory-server": "^10.0.0"
+  },
+  "license": "MIT"
+}

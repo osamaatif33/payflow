@@ -1,0 +1,34 @@
+<%- include('partials/head') %>
+
+<p style="margin-bottom:1rem"><a href="/" style="color:var(--muted)">← Back to the shop</a></p>
+
+<div class="checkout-shell">
+  <div class="panel">
+    <div class="thumb" style="height:150px;border-radius:12px;display:grid;place-items:center;font-size:3rem;background:radial-gradient(120% 120% at 20% 10%, rgba(109,139,255,0.22), rgba(53,214,196,0.08) 60%, transparent);border:1px solid var(--line-soft)">
+      <%- product.icon || "" %>
+    </div>
+    <h1 style="font-size:1.8rem;margin-top:1rem"><%= product.name %></h1>
+    <p><%= product.description %></p>
+    <div class="chips">
+      <span class="chip">SKU <code><%= product.sku %></code></span>
+      <span class="chip">Demo item</span>
+      <span class="chip"><%= provider === 'stripe' ? 'Stripe test mode' : 'Sandbox gateway' %></span>
+    </div>
+  </div>
+
+  <aside class="panel">
+    <h2 style="margin-bottom:1rem">Order summary</h2>
+    <div class="summary-line"><span>Price</span><span><%= money(product.priceCents, product.currency) %></span></div>
+    <div class="summary-line"><span>Quantity</span><span>1</span></div>
+    <div class="summary-line total"><span>Total</span><span><%= money(product.priceCents, product.currency) %></span></div>
+    <div style="margin-top:1.1rem;display:grid;gap:.6rem">
+      <button class="btn primary" data-add-to-cart data-sku="<%= product.sku %>" data-name="<%= product.name %>" data-price="<%= product.priceCents %>">Add to cart</button>
+      <a class="btn ghost" href="/test-cards">Which card should I use?</a>
+    </div>
+    <p style="margin-top:1rem;font-size:.82rem">
+      Nothing is charged. The demo runs the full payment lifecycle against test cards only.
+    </p>
+  </aside>
+</div>
+
+<%- include('partials/foot') %>

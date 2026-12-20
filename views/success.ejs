@@ -1,0 +1,99 @@
+<%- include('partials/head') %>
+
+<%
+  const paid = order.status === 'paid' || order.status === 'refunded';
+  const statusCopy = {
+    paid: 'Payment confirmed',
+    refunded: 'Payment refunded',
+    pending: 'Waiting for the gateway',
+    failed: 'Payment failed',
+    canceled: 'Checkout cancelled',
+    expired: 'Checkout expired',
+  };
+%>
+
+<section class="panel" style="text-align:center;padding:2rem 1.25rem">
+  <div style="line-height:0;margin-bottom:.4rem">
+    <%- include('partials/icon', { name: paid ? 'check' : (order.status === 'pending' ? 'clock' : 'alert'), iconSize: 54, iconColor: paid ? 'var(--good)' : (order.status === 'pending' ? 'var(--warn)' : 'var(--bad)') }) %>
+  </div>
+  <h1 style="margin-top:.6rem"><%= statusCopy[order.status] || order.status %></h1>
+  <p style="margin-bottom:.4rem">
+    Order <b class="mono"><%= order.orderNumber %></b> ·
+    <%= money(order.amountCents, order.currency) %> ·
+    <%= order.customer.email %>
+  </p>
+  <div class="chips" style="justify-content:center">
+    <span class="chip <%= paid ? 'good' : (order.status === 'pending' ? '' : 'bad') %>">status: <%= order.status %></span>
+    <span class="chip <%= webhookArrived ? 'good' : '' %>"><%= webhookArrived ? 'webhook received ✓' : 'webhook not seen yet' %></span>
+    <span class="chip"><%= provider === 'stripe' ? 'Stripe' : 'sandbox gateway' %></span>
+  </div>
+</section>
+
+<div class="checkout-shell">
+  <section class="panel">
+    <h2>Order</h2>
+    <table>
+      <thead><tr><th>Item</th><th>Qty</th><th style="text-align:right">Amount</th></tr></thead>
+      <tbody>
+        <% order.items.forEach(function (item) { %>
+          <tr>
+            <td><%= item.name %> <small class="mono"><%= item.sku %></small></td>
+            <td><%= item.quantity %></td>
+            <td style="text-align:right"><%= money(item.priceCents * item.quantity, order.currency) %></td>
+          </tr>
+        <% }); %>
+      </tbody>
+    </table>
+    <div class="summary-line total"><span>Total paid</span><span><%= money(order.amountCents, order.currency) %></span></div>
+
+    <h3 style="margin-top:1.4rem">Event timeline</h3>
+    <ul class="timeline">
+      <% order.timeline.slice().reverse().forEach(function (entry) { %>
+        <li>
+          <div class="t-type"><%= entry.type %></div>
+          <% if (entry.message) { %><div class="t-msg"><%= entry.message %></div><% } %>
+          <div class="t-meta"><%= fmtDate(entry.at) %> · source: <%= entry.source %></div>
+        </li>
+      <% }); %>
+    </ul>
+  </section>
+
+  <aside class="panel">
+    <h2>Webhook deliveries</h2>
+    <% if (!events.length) { %>
+      <p>The webhook has not been recorded yet. This page re-checks the checkout session, so the order status above is still accurate. Refresh in a moment to see the delivery.</p>
+    <% } else { %>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Event</th><th>Signature</th><th>Result</th></tr></thead>
+          <tbody>
+            <% events.forEach(function (ev) { %>
+              <tr>
+                <td><code><%= ev.type %></code><br><small class="mono"><%= ev.eventId.slice(0, 22) %>…</small></td>
+                <td><span class="chip <%= ev.signatureValid ? 'good' : 'bad' %>"><%= ev.signatureValid ? 'verified' : 'invalid' %></span></td>
+                <td><small><%= ev.status %><%= ev.detail ? ' · ' + ev.detail : '' %></small></td>
+              </tr>
+            <% }); %>
+          </tbody>
+        </table>
+      </div>
+    <% } %>
+
+    <h3 style="margin-top:1.4rem">Receipt</h3>
+    <dl class="kv">
+      <dt>Order</dt><dd class="mono"><%= order.orderNumber %></dd>
+      <dt>Status</dt><dd><span class="status <%= order.status %>"><%= order.status %></span></dd>
+      <dt>Session</dt><dd class="mono" style="word-break:break-all"><%= order.providerSessionId || '—' %></dd>
+      <dt>Payment intent</dt><dd class="mono" style="word-break:break-all"><%= order.providerPaymentIntentId || '—' %></dd>
+      <dt>Created</dt><dd><%= fmtDate(order.createdAt) %></dd>
+      <% if (order.paidAt) { %><dt>Paid</dt><dd><%= fmtDate(order.paidAt) %></dd><% } %>
+    </dl>
+
+    <div style="margin-top:1.2rem;display:grid;gap:.6rem">
+      <a class="btn ghost" href="/orders/<%= order.orderNumber %>">Full order page</a>
+      <a class="btn ghost" href="/">Back to the shop</a>
+    </div>
+  </aside>
+</div>
+
+<%- include('partials/foot') %>
