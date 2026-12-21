@@ -17,6 +17,16 @@ It runs two ways from the same code:
 `4242 4242 4242 4242`, any future expiry, any CVC, then watch the order and its verified webhook on the
 success page.
 
+## Screenshots
+
+| Shop | Hosted payment page |
+| --- | --- |
+| ![The demo shop](screenshots/home.png) | ![The sandbox payment page](screenshots/checkout.png) |
+
+| Order confirmed, webhook verified | Admin: orders, webhook log, refunds |
+| --- | --- |
+| ![Success page with the verified webhook](screenshots/success.png) | ![Admin dashboard](screenshots/admin.png) |
+
 ---
 
 ## What it demonstrates
