@@ -66,6 +66,7 @@
   window.PayFlowCart = { read, add, clear, total, count, render, checkout, money };
 
   document.addEventListener('DOMContentLoaded', () => {
+    if (window.location.pathname === '/success') clear();
     render();
 
     document.querySelectorAll('[data-add-to-cart]').forEach((btn) => {
@@ -99,6 +100,8 @@
             name: form.customer_name.value.trim(),
             email: form.customer_email.value.trim(),
           });
+          // The order now exists on the server; the cart has done its job.
+          clear();
           window.location.href = data.checkoutUrl;
         } catch (err) {
           if (errorBox) {

@@ -11,7 +11,11 @@ It runs two ways from the same code:
 | **Stripe** | `STRIPE_SECRET_KEY` is set | Real Checkout Sessions on Stripe, real `Stripe-Signature` verification, real refunds |
 | **Sandbox gateway** | no Stripe keys (the default) | A built-in gateway that mirrors the Stripe Checkout API, accepts the Stripe test card numbers and posts its own signed webhooks, so the deployed demo works for any visitor with no account |
 
-Live demo and test cards are linked in the repository header once the Render service is up.
+**Live demo:** https://payflow-8785.onrender.com (free instance: the first load after idle can take ~40 s)
+
+**Test the checkout:** https://payflow-8785.onrender.com/test-cards - add an item, pay with the test card
+`4242 4242 4242 4242`, any future expiry, any CVC, then watch the order and its verified webhook on the
+success page.
 
 ---
 
