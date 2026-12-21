@@ -20,6 +20,7 @@ router.get('/sandbox/checkout/:sessionId', async (req, res, next) => {
       order,
       error: null,
       testCards: provider.testCards,
+      hideCart: true,
     });
   } catch (err) {
     return next(err);
@@ -51,6 +52,7 @@ router.post('/sandbox/pay/:sessionId', async (req, res, next) => {
         order,
         error: result.message,
         testCards: provider.testCards,
+        hideCart: true,
       });
     }
 
